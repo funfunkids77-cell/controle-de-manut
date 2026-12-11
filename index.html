@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<!-- saved from url=(0054)https://funfunkids77-cell.github.io/controle-de-manut/ -->
-<html lang="pt-BR" style="--car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VW Polo 2020 — Telemetry &amp; Maintenance</title>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VW Polo 2020 — Telemetry & Maintenance</title>
   <style>
     :root {
       --bg-base: #07090e;
@@ -21,7 +21,7 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
-      --car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&amp;fit=crop&amp;w=1920&amp;q=80');
+      --car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80');
     }
 
     * {
@@ -38,59 +38,6 @@
       min-height: 100vh;
       position: relative;
       overflow-x: hidden;
-    }
-
-    /* Tela de Acesso */
-    #accessGate {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background:
-        radial-gradient(circle at 80% 15%, rgba(225, 29, 72, 0.2), transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.18), transparent 50%),
-        rgba(7, 9, 14, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    #accessGate.unlocked {
-      display: none;
-    }
-
-    .access-card {
-      width: 100%;
-      max-width: 390px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--sport-red);
-      border-radius: var(--radius);
-      padding: 26px 22px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .access-card h2 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .access-card p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .access-error {
-      font-size: 0.82rem;
-      color: var(--danger);
-      min-height: 1.2em;
     }
 
     /* Fundo com foto do VW Polo + vinheta esportiva */
@@ -615,19 +562,6 @@
   </style>
 </head>
 <body>
-  <div id="accessGate">
-    <form class="access-card" onsubmit="checkAccessPassword(event)">
-      <h2>Acesso Restrito</h2>
-      <p>Digite a senha para acessar o sistema.</p>
-      <div class="form-group">
-        <label for="accessPasswordInput">Senha</label>
-        <input type="password" id="accessPasswordInput" placeholder="Digite a senha" required autocomplete="current-password">
-      </div>
-      <div class="access-error" id="accessError"></div>
-      <button type="submit">Entrar</button>
-    </form>
-  </div>
-
   <div class="bg-layer" id="bgLayer"></div>
 
   <div class="container">
@@ -645,7 +579,14 @@
         <div>
           <label for="currentKmInput">Odômetro Atual</label>
           <div class="km-input-wrap">
-            <input type="number" id="currentKmInput" min="0" step="1" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
+            <input
+              type="number"
+              id="currentKmInput"
+              min="0"
+              step="1"
+              onkeydown="blockNegativeKey(event)"
+              oninput="sanitizeNonNegativeInput(this)"
+            />
             <span class="km-unit">KM</span>
           </div>
         </div>
@@ -654,12 +595,12 @@
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" onclick="switchTab('painel', this)">Painel &amp; Alertas</button>
+      <button class="tab-btn active" onclick="switchTab('painel', this)">Painel & Alertas</button>
       <button class="tab-btn" onclick="switchTab('novo', this)">+ Registrar Manutenção</button>
       <button class="tab-btn" onclick="switchTab('placa', this)">Consulta por Placa</button>
       <button class="tab-btn" onclick="switchTab('historico', this)">Histórico</button>
       <button class="tab-btn" onclick="switchTab('specs', this)">Cola Técnica</button>
-      <button class="tab-btn" onclick="switchTab('backup', this)">Ajustes &amp; Backup</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">Ajustes & Backup</button>
     </nav>
 
     <!-- ABA 1: PAINEL E ALERTAS -->
@@ -667,19 +608,19 @@
       <div class="stats-grid">
         <div class="stat-card">
           <span>Total Investido (Geral)</span>
-          <strong id="statTotalGasto">R$&nbsp;480,00</strong>
+          <strong id="statTotalGasto">R$ 0,00</strong>
         </div>
         <div class="stat-card">
           <span>Gasto nos Últimos 12 Meses</span>
-          <strong id="statGastoAno">R$&nbsp;480,00</strong>
+          <strong id="statGastoAno">R$ 0,00</strong>
         </div>
         <div class="stat-card">
           <span>Serviços Registrados</span>
-          <strong id="statTotalServicos">3</strong>
+          <strong id="statTotalServicos">0</strong>
         </div>
         <div class="stat-card">
           <span>Itens em Atenção / Vencidos</span>
-          <strong id="statAlertas">6</strong>
+          <strong id="statAlertas">0</strong>
         </div>
       </div>
 
@@ -688,103 +629,7 @@
         <span style="font-size: 0.78rem; color: var(--muted);">Baseado no odômetro atual e na última troca registrada</span>
       </div>
 
-      <div class="alerts-grid" id="alertsContainer"><div class="alert-card">
-          <div class="alert-header">
-            <h3>Óleo do Motor e Filtro</h3>
-            <span class="status-pill status-ok">Faltam 5.800 km</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" style="width: 42%; background: var(--ok);"></div>
-          </div>
-          <div class="alert-meta">
-            <span>Última: 60.000 km (15/08/2026)</span>
-            <span>Próx: 70.000 km</span>
-          </div>
-        </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Filtro de Ar do Motor</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 15.000 km / 12m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div><div class="alert-card">
-          <div class="alert-header">
-            <h3>Filtro de Combustível</h3>
-            <span class="status-pill status-ok">Faltam 5.800 km</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" style="width: 42%; background: var(--ok);"></div>
-          </div>
-          <div class="alert-meta">
-            <span>Última: 60.000 km (15/08/2026)</span>
-            <span>Próx: 70.000 km</span>
-          </div>
-        </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Filtro de Cabine (Ar-Cond.)</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 15.000 km / 12m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div><div class="alert-card">
-          <div class="alert-header">
-            <h3>Alinhamento, Balanceamento e Rodízio</h3>
-            <span class="status-pill status-ok">Faltam 8.300 km</span>
-          </div>
-          <div class="progress-bar">
-            <div class="progress-fill" style="width: 17%; background: var(--ok);"></div>
-          </div>
-          <div class="alert-meta">
-            <span>Última: 62.500 km (05/10/2026)</span>
-            <span>Próx: 72.500 km</span>
-          </div>
-        </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Fluido de Freio (DOT 4 LV)</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 30.000 km / 24m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Velas de Ignição (3 un.)</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 40.000 km / 36m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Kit Correia Dentada + Tensor</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 80.000 km / 48m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div><div class="alert-card">
-            <div class="alert-header">
-              <h3>Limpeza Sistema Arrefecimento (G13)</h3>
-              <span class="status-pill status-warn">Sem registro</span>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
-            <div class="alert-meta">
-              <span>Intervalo: 60.000 km / 36m</span>
-              <span>Cadastre a última troca</span>
-            </div>
-          </div></div>
+      <div class="alerts-grid" id="alertsContainer"></div>
     </section>
 
     <!-- ABA 2: REGISTRAR MANUTENÇÃO -->
@@ -795,22 +640,32 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="fPlanItem">Vincular ao Plano Preventivo (Opcional)</label>
-              <select id="fPlanItem" onchange="autoFillFromPlan()"><option value="">-- Serviço Avulso / Corretivo --</option><option value="oleo">Óleo do Motor e Filtro (a cada 10.000 km)</option><option value="filtro_ar">Filtro de Ar do Motor (a cada 15.000 km)</option><option value="filtro_comb">Filtro de Combustível (a cada 10.000 km)</option><option value="filtro_cabine">Filtro de Cabine (Ar-Cond.) (a cada 15.000 km)</option><option value="alinhamento">Alinhamento, Balanceamento e Rodízio (a cada 10.000 km)</option><option value="fluido_freio">Fluido de Freio (DOT 4 LV) (a cada 30.000 km)</option><option value="velas">Velas de Ignição (3 un.) (a cada 40.000 km)</option><option value="correia">Kit Correia Dentada + Tensor (a cada 80.000 km)</option><option value="arrefecimento">Limpeza Sistema Arrefecimento (G13) (a cada 60.000 km)</option></select>
+              <select id="fPlanItem" onchange="autoFillFromPlan()">
+                <option value="">-- Serviço Avulso / Corretivo --</option>
+              </select>
             </div>
 
             <div class="form-group">
               <label for="fData">Data do Serviço *</label>
-              <input type="date" id="fData" required="">
+              <input type="date" id="fData" required />
             </div>
 
             <div class="form-group">
               <label for="fKm">Quilometragem no Serviço (km) *</label>
-              <input type="number" id="fKm" min="0" step="1" required="" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
+              <input
+                type="number"
+                id="fKm"
+                min="0"
+                step="1"
+                required
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this)"
+              />
             </div>
 
             <div class="form-group">
               <label for="fCategoria">Categoria *</label>
-              <select id="fCategoria" required="">
+              <select id="fCategoria" required>
                 <option value="Preventiva">Preventiva</option>
                 <option value="Corretiva">Corretiva</option>
                 <option value="Pneus e Suspensão">Pneus e Suspensão</option>
@@ -822,27 +677,44 @@
 
             <div class="form-group">
               <label for="fItem">Título / Serviço Executado *</label>
-              <input type="text" id="fItem" placeholder="Ex: Troca de óleo e filtro" required="">
+              <input type="text" id="fItem" placeholder="Ex: Troca de óleo e filtro" required />
             </div>
 
             <div class="form-group">
               <label for="fValor">Valor Total (R$) *</label>
-              <input type="number" id="fValor" min="0" step="0.01" placeholder="0.00" required="" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this, true)">
+              <input
+                type="number"
+                id="fValor"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                required
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this, true)"
+              />
             </div>
 
             <div class="form-group">
               <label for="fLocal">Oficina / Loja / Responsável</label>
-              <input type="text" id="fLocal" placeholder="Ex: Oficina / Feito em casa">
+              <input type="text" id="fLocal" placeholder="Ex: Oficina / Feito em casa" />
             </div>
 
             <div class="form-group">
               <label for="fProxKm">Próxima Troca por KM (Opcional)</label>
-              <input type="number" id="fProxKm" min="0" step="1" placeholder="Ex: 75000" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
+              <input
+                type="number"
+                id="fProxKm"
+                min="0"
+                step="1"
+                placeholder="Ex: 75000"
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this)"
+              />
             </div>
 
             <div class="form-group full">
               <label for="fDetalhes">Peças, Marcas e Observações Técnicas</label>
-              <textarea id="fDetalhes" rows="2" placeholder="Ex: 3,4L Óleo 5W40 Sintético VW 502 00 + Filtro Mann W712/95"></textarea>
+              <textarea id="fDetalhes" rows="2" placeholder="Ex: 3,4L Óleo 5W40 VW 502 00 + Filtro Mann W712/95"></textarea>
             </div>
           </div>
 
@@ -866,7 +738,13 @@
               <span>BRASIL</span>
               <span>MERCOSUL</span>
             </div>
-            <input type="text" id="plateInput" maxlength="7" placeholder="BRA2E20" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+            <input
+              type="text"
+              id="plateInput"
+              maxlength="7"
+              placeholder="BRA2E20"
+              oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+            />
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 240px;">
@@ -890,11 +768,11 @@
           <div class="form-grid" style="margin-top: 12px; margin-bottom: 8px;">
             <div class="form-group">
               <label for="apiBearerToken">Bearer Token (APIBrasil)</label>
-              <input type="password" id="apiBearerToken" placeholder="Cole seu Bearer Token aqui">
+              <input type="password" id="apiBearerToken" placeholder="Cole seu Bearer Token aqui" />
             </div>
             <div class="form-group">
               <label for="apiDeviceToken">Device Token (APIBrasil)</label>
-              <input type="text" id="apiDeviceToken" placeholder="Cole seu Device Token aqui">
+              <input type="text" id="apiDeviceToken" placeholder="Cole seu Device Token aqui" />
             </div>
           </div>
           <button type="button" class="secondary" onclick="saveApiTokens()">Salvar Tokens no Navegador</button>
@@ -902,7 +780,7 @@
 
         <div id="plateResultContainer" style="display: none;">
           <h3 style="font-size: 0.92rem; text-transform: uppercase; color: var(--vw-blue); margin-bottom: 8px;">
-            Ficha Cadastral &amp; Situação
+            Ficha Cadastral & Situação
           </h3>
           <div class="plate-result-grid" id="plateResultGrid"></div>
         </div>
@@ -917,7 +795,7 @@
         </div>
 
         <div class="filters-bar">
-          <input type="text" id="searchInput" placeholder="Buscar peça, serviço ou oficina..." oninput="renderHistory()" style="flex: 1; min-width: 200px;">
+          <input type="text" id="searchInput" placeholder="Buscar peça, serviço ou oficina..." oninput="renderHistory()" style="flex: 1; min-width: 200px;" />
           <select id="filterCat" onchange="renderHistory()">
             <option value="TODAS">Todas as Categorias</option>
             <option value="Preventiva">Preventiva</option>
@@ -936,52 +814,13 @@
                 <th>Data</th>
                 <th>KM</th>
                 <th>Categoria</th>
-                <th>Serviço &amp; Detalhes</th>
+                <th>Serviço & Detalhes</th>
                 <th>Local</th>
                 <th>Valor</th>
                 <th>Ação</th>
               </tr>
             </thead>
-            <tbody id="historyBody">
-        <tr>
-          <td>05/10/2026</td>
-          <td><strong>62.500 km</strong></td>
-          <td><span class="badge badge-blue">Pneus e Suspensão</span></td>
-          <td>
-            <strong>Alinhamento, Balanceamento e Rodízio</strong>
-            <div style="font-size:0.8rem; color: var(--muted); margin-top:2px;">Geometria dianteira + balanceamento das 4 rodas</div>
-          </td>
-          <td>Auto Center</td>
-          <td><strong>R$&nbsp;140,00</strong></td>
-          <td><button class="danger" onclick="deleteRecord(1730000003)">Excluir</button></td>
-        </tr>
-      
-        <tr>
-          <td>15/08/2026</td>
-          <td><strong>60.000 km</strong></td>
-          <td><span class="badge badge-blue">Preventiva</span></td>
-          <td>
-            <strong>Óleo do Motor e Filtro</strong>
-            <div style="font-size:0.8rem; color: var(--muted); margin-top:2px;">3,4L Óleo 5W40 Sintético VW 502 00 + Filtro Mann W712/95</div>
-          </td>
-          <td>Oficina de Confiança</td>
-          <td><strong>R$&nbsp;295,00</strong></td>
-          <td><button class="danger" onclick="deleteRecord(1730000001)">Excluir</button></td>
-        </tr>
-      
-        <tr>
-          <td>15/08/2026</td>
-          <td><strong>60.000 km</strong></td>
-          <td><span class="badge badge-blue">Preventiva</span></td>
-          <td>
-            <strong>Filtro de Combustível</strong>
-            <div style="font-size:0.8rem; color: var(--muted); margin-top:2px;">Filtro Mann WK58/3</div>
-          </td>
-          <td>Oficina de Confiança</td>
-          <td><strong>R$&nbsp;45,00</strong></td>
-          <td><button class="danger" onclick="deleteRecord(1730000002)">Excluir</button></td>
-        </tr>
-      </tbody>
+            <tbody id="historyBody"></tbody>
           </table>
         </div>
       </div>
@@ -1041,16 +880,16 @@
           Quer colocar uma foto do seu próprio Polo no fundo? Cole a URL direta da imagem abaixo (ou deixe em branco para usar a imagem padrão):
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;">
-          <input type="url" id="customBgInput" placeholder="https://..." style="flex: 1; min-width: 240px;">
+          <input type="url" id="customBgInput" placeholder="https://..." style="flex: 1; min-width: 240px;" />
           <button onclick="saveCustomBg()">Aplicar Foto</button>
           <button class="secondary" onclick="resetCustomBg()">Padrão</button>
         </div>
 
-        <h2 class="section-title">Backup &amp; Dados Locais</h2>
+        <h2 class="section-title">Backup & Dados Locais</h2>
         <div class="backup-actions">
           <button onclick="exportData()">Exportar Backup (.JSON)</button>
           <button class="secondary" onclick="document.getElementById('importFile').click()">Importar Backup (.JSON)</button>
-          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
           <button class="danger" onclick="resetDemoData()">Restaurar Exemplo Inicial</button>
         </div>
       </div>
@@ -1058,22 +897,6 @@
   </div>
 
   <script>
-    const ACCESS_PASSWORD = 'CURSO001';
-
-    function checkAccessPassword(e) {
-      e.preventDefault();
-      const input = document.getElementById('accessPasswordInput');
-      const errorEl = document.getElementById('accessError');
-      if (input.value === ACCESS_PASSWORD) {
-        errorEl.textContent = '';
-        document.getElementById('accessGate').classList.add('unlocked');
-      } else {
-        errorEl.textContent = 'Senha incorreta.';
-        input.value = '';
-        input.focus();
-      }
-    }
-
     const STORAGE_KEY = 'polo_2020_mpi_sport_v2';
     const DEFAULT_BG = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80";
 
@@ -1593,4 +1416,5 @@
     setDefaultFormValues();
     renderAll();
   </script>
-</body></html>
+</body>
+</html>
