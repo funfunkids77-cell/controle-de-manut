@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VW Polo 2020 — Telemetry & Maintenance</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VW Polo 2020 — Telemetry &amp; Maintenance</title>
   <style>
     :root {
       --bg-base: #07090e;
@@ -21,7 +21,7 @@
       --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
-      --car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80');
+      --car-bg: url('https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1920&q=80');
     }
 
     * {
@@ -40,7 +40,7 @@
       overflow-x: hidden;
     }
 
-    /* Fundo com foto do VW Polo + vinheta esportiva */
+    /* Fundo com foto de carro + vinheta esportiva */
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -50,9 +50,87 @@
         linear-gradient(180deg, rgba(7, 9, 14, 0.72) 0%, rgba(7, 9, 14, 0.92) 65%, #07090e 100%),
         var(--car-bg);
       background-size: cover;
-      background-position: center 35%;
+      background-position: center 45%;
       background-attachment: fixed;
       z-index: -1;
+    }
+
+    /* TELA DE ACESSO */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 14, 0.85);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .login-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--sport-red);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .login-card h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .login-card p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .login-card input {
+      width: 100%;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .login-card button {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    .app-locked {
+      display: none;
     }
 
     .container {
@@ -110,6 +188,13 @@
       color: var(--muted);
       font-size: 0.86rem;
       margin-top: 5px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .km-box {
@@ -564,7 +649,24 @@
 <body>
   <div class="bg-layer" id="bgLayer"></div>
 
-  <div class="container">
+  <!-- TELA DE ACESSO -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div style="margin-bottom: 12px;">
+        <span class="badge">Acesso Restrito</span>
+      </div>
+      <h2>VW Polo 2020 Telemetry</h2>
+      <p>Digite o código de acesso para desbloquear o painel de manutenção.</p>
+      <form onsubmit="checkAccessCode(event)">
+        <input type="password" id="accessCodeInput" placeholder="CÓDIGO" autocomplete="off" required>
+        <button type="submit">Entrar no Sistema</button>
+      </form>
+      <div class="login-error" id="loginErrorMsg"></div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <div class="container app-locked" id="mainAppContainer">
     <header>
       <div class="car-title">
         <h1>
@@ -575,32 +677,28 @@
         <p class="car-subtitle">Motor EA211 3 Cilindros • Câmbio Manual 5M • Gestão Preventiva</p>
       </div>
 
-      <div class="km-box">
-        <div>
-          <label for="currentKmInput">Odômetro Atual</label>
-          <div class="km-input-wrap">
-            <input
-              type="number"
-              id="currentKmInput"
-              min="0"
-              step="1"
-              onkeydown="blockNegativeKey(event)"
-              oninput="sanitizeNonNegativeInput(this)"
-            />
-            <span class="km-unit">KM</span>
+      <div class="header-right">
+        <div class="km-box">
+          <div>
+            <label for="currentKmInput">Odômetro Atual</label>
+            <div class="km-input-wrap">
+              <input type="number" id="currentKmInput" min="0" step="1" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
+              <span class="km-unit">KM</span>
+            </div>
           </div>
+          <button onclick="updateCurrentKm()">Atualizar</button>
         </div>
-        <button onclick="updateCurrentKm()">Atualizar</button>
+        <button class="secondary" onclick="lockSystem()" title="Bloquear painel">Bloquear</button>
       </div>
     </header>
 
     <nav class="tabs">
-      <button class="tab-btn active" onclick="switchTab('painel', this)">Painel & Alertas</button>
+      <button class="tab-btn active" onclick="switchTab('painel', this)">Painel &amp; Alertas</button>
       <button class="tab-btn" onclick="switchTab('novo', this)">+ Registrar Manutenção</button>
       <button class="tab-btn" onclick="switchTab('placa', this)">Consulta por Placa</button>
       <button class="tab-btn" onclick="switchTab('historico', this)">Histórico</button>
       <button class="tab-btn" onclick="switchTab('specs', this)">Cola Técnica</button>
-      <button class="tab-btn" onclick="switchTab('backup', this)">Ajustes & Backup</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">Ajustes &amp; Backup</button>
     </nav>
 
     <!-- ABA 1: PAINEL E ALERTAS -->
@@ -640,27 +738,17 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="fPlanItem">Vincular ao Plano Preventivo (Opcional)</label>
-              <select id="fPlanItem" onchange="autoFillFromPlan()">
-                <option value="">-- Serviço Avulso / Corretivo --</option>
-              </select>
+              <select id="fPlanItem" onchange="autoFillFromPlan()"></select>
             </div>
 
             <div class="form-group">
               <label for="fData">Data do Serviço *</label>
-              <input type="date" id="fData" required />
+              <input type="date" id="fData" required>
             </div>
 
             <div class="form-group">
               <label for="fKm">Quilometragem no Serviço (km) *</label>
-              <input
-                type="number"
-                id="fKm"
-                min="0"
-                step="1"
-                required
-                onkeydown="blockNegativeKey(event)"
-                oninput="sanitizeNonNegativeInput(this)"
-              />
+              <input type="number" id="fKm" min="0" step="1" required onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
             </div>
 
             <div class="form-group">
@@ -677,39 +765,22 @@
 
             <div class="form-group">
               <label for="fItem">Título / Serviço Executado *</label>
-              <input type="text" id="fItem" placeholder="Ex: Troca de óleo e filtro" required />
+              <input type="text" id="fItem" placeholder="Ex: Troca de óleo e filtro" required>
             </div>
 
             <div class="form-group">
               <label for="fValor">Valor Total (R$) *</label>
-              <input
-                type="number"
-                id="fValor"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                required
-                onkeydown="blockNegativeKey(event)"
-                oninput="sanitizeNonNegativeInput(this, true)"
-              />
+              <input type="number" id="fValor" min="0" step="0.01" placeholder="0.00" required onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this, true)">
             </div>
 
             <div class="form-group">
               <label for="fLocal">Oficina / Loja / Responsável</label>
-              <input type="text" id="fLocal" placeholder="Ex: Oficina / Feito em casa" />
+              <input type="text" id="fLocal" placeholder="Ex: Oficina / Feito em casa">
             </div>
 
             <div class="form-group">
               <label for="fProxKm">Próxima Troca por KM (Opcional)</label>
-              <input
-                type="number"
-                id="fProxKm"
-                min="0"
-                step="1"
-                placeholder="Ex: 75000"
-                onkeydown="blockNegativeKey(event)"
-                oninput="sanitizeNonNegativeInput(this)"
-              />
+              <input type="number" id="fProxKm" min="0" step="1" placeholder="Ex: 75000" onkeydown="blockNegativeKey(event)" oninput="sanitizeNonNegativeInput(this)">
             </div>
 
             <div class="form-group full">
@@ -738,13 +809,7 @@
               <span>BRASIL</span>
               <span>MERCOSUL</span>
             </div>
-            <input
-              type="text"
-              id="plateInput"
-              maxlength="7"
-              placeholder="BRA2E20"
-              oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
-            />
+            <input type="text" id="plateInput" maxlength="7" placeholder="BRA2E20" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 240px;">
@@ -755,9 +820,7 @@
                 <button type="button" class="secondary">Portal Senatran / Gov.br ↗</button>
               </a>
             </div>
-            <span id="plateStatusMsg" style="font-size: 0.83rem; color: var(--muted);">
-              Aceita formato Mercosul (ABC1D23) ou Antigo (ABC1234).
-            </span>
+            <span id="plateStatusMsg" style="font-size: 0.83rem; color: var(--muted);">Digite a placa acima e clique em Consultar Situação.</span>
           </div>
         </div>
 
@@ -768,11 +831,11 @@
           <div class="form-grid" style="margin-top: 12px; margin-bottom: 8px;">
             <div class="form-group">
               <label for="apiBearerToken">Bearer Token (APIBrasil)</label>
-              <input type="password" id="apiBearerToken" placeholder="Cole seu Bearer Token aqui" />
+              <input type="password" id="apiBearerToken" placeholder="Cole seu Bearer Token aqui">
             </div>
             <div class="form-group">
               <label for="apiDeviceToken">Device Token (APIBrasil)</label>
-              <input type="text" id="apiDeviceToken" placeholder="Cole seu Device Token aqui" />
+              <input type="text" id="apiDeviceToken" placeholder="Cole seu Device Token aqui">
             </div>
           </div>
           <button type="button" class="secondary" onclick="saveApiTokens()">Salvar Tokens no Navegador</button>
@@ -780,7 +843,7 @@
 
         <div id="plateResultContainer" style="display: none;">
           <h3 style="font-size: 0.92rem; text-transform: uppercase; color: var(--vw-blue); margin-bottom: 8px;">
-            Ficha Cadastral & Situação
+            Ficha Cadastral &amp; Situação
           </h3>
           <div class="plate-result-grid" id="plateResultGrid"></div>
         </div>
@@ -795,7 +858,7 @@
         </div>
 
         <div class="filters-bar">
-          <input type="text" id="searchInput" placeholder="Buscar peça, serviço ou oficina..." oninput="renderHistory()" style="flex: 1; min-width: 200px;" />
+          <input type="text" id="searchInput" placeholder="Buscar peça, serviço ou oficina..." oninput="renderHistory()" style="flex: 1; min-width: 200px;">
           <select id="filterCat" onchange="renderHistory()">
             <option value="TODAS">Todas as Categorias</option>
             <option value="Preventiva">Preventiva</option>
@@ -814,7 +877,7 @@
                 <th>Data</th>
                 <th>KM</th>
                 <th>Categoria</th>
-                <th>Serviço & Detalhes</th>
+                <th>Serviço &amp; Detalhes</th>
                 <th>Local</th>
                 <th>Valor</th>
                 <th>Ação</th>
@@ -877,19 +940,19 @@
       <div class="card-box">
         <h2 class="section-title">Foto de Fundo Personalizada</h2>
         <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">
-          Quer colocar uma foto do seu próprio Polo no fundo? Cole a URL direta da imagem abaixo (ou deixe em branco para usar a imagem padrão):
+          Quer colocar uma foto do seu próprio Polo no fundo? Cole a URL direta da imagem abaixo (ou deixe em branco para usar a imagem padrão de carro):
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;">
-          <input type="url" id="customBgInput" placeholder="https://..." style="flex: 1; min-width: 240px;" />
+          <input type="url" id="customBgInput" placeholder="https://..." style="flex: 1; min-width: 240px;">
           <button onclick="saveCustomBg()">Aplicar Foto</button>
           <button class="secondary" onclick="resetCustomBg()">Padrão</button>
         </div>
 
-        <h2 class="section-title">Backup & Dados Locais</h2>
+        <h2 class="section-title">Backup &amp; Dados Locais</h2>
         <div class="backup-actions">
           <button onclick="exportData()">Exportar Backup (.JSON)</button>
           <button class="secondary" onclick="document.getElementById('importFile').click()">Importar Backup (.JSON)</button>
-          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
           <button class="danger" onclick="resetDemoData()">Restaurar Exemplo Inicial</button>
         </div>
       </div>
@@ -897,8 +960,53 @@
   </div>
 
   <script>
+    /* CONTROLE DE ACESSO */
+    const ACCESS_CODE = 'CURSO001';
+    const AUTH_SESSION_KEY = 'polo_2020_auth_unlocked';
+
+    function initAuth() {
+      const isUnlocked = sessionStorage.getItem(AUTH_SESSION_KEY) === 'true';
+      if (isUnlocked) {
+        unlockSystem();
+      } else {
+        document.getElementById('accessCodeInput').focus();
+      }
+    }
+
+    function checkAccessCode(e) {
+      e.preventDefault();
+      const input = document.getElementById('accessCodeInput');
+      const errorMsg = document.getElementById('loginErrorMsg');
+      const typedCode = input.value.trim().toUpperCase();
+
+      if (typedCode === ACCESS_CODE) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
+        errorMsg.textContent = '';
+        input.value = '';
+        unlockSystem();
+      } else {
+        errorMsg.textContent = 'Código inválido. Tente novamente.';
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function unlockSystem() {
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('mainAppContainer').classList.remove('app-locked');
+    }
+
+    function lockSystem() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('mainAppContainer').classList.add('app-locked');
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('loginErrorMsg').textContent = '';
+      document.getElementById('accessCodeInput').focus();
+    }
+
+    /* DADOS DO SISTEMA */
     const STORAGE_KEY = 'polo_2020_mpi_sport_v2';
-    const DEFAULT_BG = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80";
+    const DEFAULT_BG = "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=1920&q=80";
 
     const PREVENTIVE_PLAN = [
       { id: 'oleo', name: 'Óleo do Motor e Filtro', intervalKm: 10000, intervalMonths: 12, category: 'Preventiva' },
@@ -1143,7 +1251,6 @@
       statusMsg.style.color = 'var(--vw-blue)';
       statusMsg.textContent = `Consultando placa ${plate}...`;
 
-      // Se o usuário configurou tokens da APIBrasil, tenta a requisição real
       if (appState.bearerToken && appState.deviceToken) {
         try {
           const resp = await fetch('https://gateway.apibrasil.io/api/v2/vehicles/dados', {
@@ -1179,7 +1286,6 @@
         }
       }
 
-      // Fallback / Modo Demonstração estruturado
       setTimeout(() => {
         const isUserPlate = plate === appState.plate;
         renderPlateResult({
@@ -1412,6 +1518,7 @@
       renderHistory();
     }
 
+    initAuth();
     populatePlanSelect();
     setDefaultFormValues();
     renderAll();
