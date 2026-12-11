@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VW Polo 2020 — Acesso Restrito</title>
+  <title>VW Polo 2020 — Telemetry & Maintenance</title>
   <style>
     :root {
       --bg-base: #07090e;
-      --surface: rgba(15, 20, 32, 0.88);
-      --surface-2: rgba(26, 34, 52, 0.92);
-      --border: rgba(255, 255, 255, 0.12);
+      --surface: rgba(15, 20, 32, 0.84);
+      --surface-solid: #101624;
+      --surface-2: rgba(26, 34, 52, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
       --border-accent: rgba(225, 29, 72, 0.45);
       --text: #f8fafc;
       --muted: #94a3b8;
       --sport-red: #e11d48;
+      --sport-red-hover: #be123c;
       --vw-blue: #0ea5e9;
-      --wpp: #22c55e;
+      --ok: #10b981;
+      --warn: #f59e0b;
       --danger: #ef4444;
       --radius: 14px;
       --car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80');
@@ -33,16 +36,18 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      position: relative;
       overflow-x: hidden;
     }
 
+    /* Fundo com foto do VW Polo + vinheta esportiva */
     .bg-layer {
       position: fixed;
       inset: 0;
       background-image:
         radial-gradient(circle at 80% 15%, rgba(225, 29, 72, 0.18), transparent 45%),
-        radial-gradient(circle at 15% 85%, rgba(34, 197, 94, 0.14), transparent 50%),
-        linear-gradient(180deg, rgba(7, 9, 14, 0.75) 0%, rgba(7, 9, 14, 0.94) 70%, #07090e 100%),
+        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.16), transparent 50%),
+        linear-gradient(180deg, rgba(7, 9, 14, 0.72) 0%, rgba(7, 9, 14, 0.92) 65%, #07090e 100%),
         var(--car-bg);
       background-size: cover;
       background-position: center 35%;
@@ -50,88 +55,103 @@
       z-index: -1;
     }
 
-    .login-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: rgba(7, 9, 14, 0.82);
-      backdrop-filter: blur(14px);
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
     }
 
-    .login-overlay.hidden {
-      display: none;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 410px;
+    header {
       background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--sport-red);
+      border-left: 4px solid var(--sport-red);
       border-radius: var(--radius);
-      padding: 26px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
 
-    .login-card h2 {
-      font-size: 1.25rem;
+    .car-title h1 {
+      font-size: 1.45rem;
       font-weight: 800;
-      text-transform: uppercase;
       letter-spacing: 0.4px;
+      text-transform: uppercase;
       display: flex;
       align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 10px;
     }
 
     .badge {
       background: linear-gradient(135deg, var(--sport-red), #9f1239);
       color: white;
-      font-size: 0.7rem;
-      padding: 3px 9px;
+      font-size: 0.72rem;
+      padding: 3px 10px;
       border-radius: 6px;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
     }
 
-    .login-subtitle {
-      font-size: 0.84rem;
+    .badge-blue {
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      color: #7dd3fc;
+    }
+
+    .car-subtitle {
       color: var(--muted);
+      font-size: 0.86rem;
       margin-top: 5px;
-      margin-bottom: 18px;
     }
 
-    .field {
+    .km-box {
       display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 12px;
+      background: rgba(7, 9, 14, 0.85);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-accent);
+      box-shadow: inset 0 0 16px rgba(225, 29, 72, 0.08);
     }
 
-    .field label {
-      font-size: 0.8rem;
-      font-weight: 600;
+    .km-box label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
       color: var(--muted);
+      display: block;
     }
 
-    input {
-      background: rgba(7, 9, 14, 0.88);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
+    .km-input-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .km-box input {
+      width: 125px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
       outline: none;
-      width: 100%;
     }
 
-    input:focus {
-      border-color: var(--sport-red);
+    .km-unit {
+      font-size: 0.8rem;
+      color: var(--sport-red);
+      font-weight: 700;
     }
 
     button {
@@ -141,9 +161,10 @@
       padding: 10px 16px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
       cursor: pointer;
-      transition: filter 0.15s, transform 0.1s;
+      transition: transform 0.1s, filter 0.15s;
     }
 
     button:hover {
@@ -160,256 +181,1240 @@
       color: var(--text);
     }
 
-    button.wpp-btn {
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #fff;
+    button.secondary:hover {
+      border-color: var(--vw-blue);
     }
 
-    .msg-box {
-      font-size: 0.82rem;
-      padding: 9px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
+    button.danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--sport-red), #9f1239);
+      color: white;
+      border-color: var(--sport-red);
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.35);
+    }
+
+    .tab-content {
       display: none;
     }
 
-    .msg-error {
+    .tab-content.active {
       display: block;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
     }
 
-    .container {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 20px 16px 40px;
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
-    .panel {
+    .stat-card {
       background: var(--surface);
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--sport-red);
       border-radius: var(--radius);
-      padding: 22px;
-      margin-bottom: 18px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .top-bar {
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--sport-red), var(--vw-blue));
+      opacity: 0.6;
+    }
+
+    .stat-card span {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.45rem;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 8px;
+    }
+
+    .alerts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .alert-card {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .alert-header h3 {
+      font-size: 0.96rem;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-ok { background: rgba(16, 185, 129, 0.18); color: var(--ok); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-warn { background: rgba(245, 158, 11, 0.18); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .status-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(7, 9, 14, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .alert-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .card-box {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
       margin-bottom: 16px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      background: rgba(7, 9, 14, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--sport-red);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .km-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(7, 9, 14, 0.85);
-      border: 1px solid var(--border-accent);
-      padding: 10px 14px;
-      border-radius: 10px;
+    .table-wrap {
+      overflow-x: auto;
     }
 
-    .km-box input {
-      width: 120px;
-      font-size: 1.2rem;
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    /* Estilo Placa Mercosul */
+    .plate-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .mercosul-plate {
+      width: 240px;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+
+    .mercosul-header {
+      background: #003399;
+      color: white;
+      font-size: 0.65rem;
       font-weight: 800;
-      padding: 4px 8px;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mercosul-plate input {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      padding: 8px 6px;
+      text-transform: uppercase;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .plate-result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .plate-field {
+      background: rgba(7, 9, 14, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .plate-field span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .plate-field strong {
+      font-size: 0.98rem;
+      color: #fff;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .spec-item {
+      background: rgba(7, 9, 14, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .spec-item h4 {
+      color: var(--sport-red);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .spec-item li {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .spec-item ul {
+      padding-left: 16px;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .info-banner {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      color: #bae6fd;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .km-box {
+        justify-content: space-between;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="bg-layer"></div>
+  <div class="bg-layer" id="bgLayer"></div>
 
-  <!-- MODAL DE ACESSO POR SENHA -->
-  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true">
-    <form id="loginForm" class="login-card" onsubmit="submitPassword(event)">
-      <h2>Acesso Restrito <span class="badge">Polo 2020</span></h2>
-      <p class="login-subtitle">Digite a senha de acesso para entrar no painel.</p>
-
-      <div id="loginMsg" class="msg-box"></div>
-
-      <div class="field">
-        <label for="loginPass">Senha de Acesso</label>
-        <input
-          type="password"
-          id="loginPass"
-          required
-          autocomplete="current-password"
-          placeholder="••••••••"
-        />
+  <div class="container">
+    <header>
+      <div class="car-title">
+        <h1>
+          VW Polo 2020
+          <span class="badge">1.0 MPI Sport Telemetry</span>
+          <span class="badge badge-blue" id="headerPlateBadge">BRA2E20</span>
+        </h1>
+        <p class="car-subtitle">Motor EA211 3 Cilindros • Câmbio Manual 5M • Gestão Preventiva</p>
       </div>
 
-      <button type="submit" style="width: 100%;">Acessar Site</button>
-    </form>
-  </div>
-
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="container">
-    <section class="panel">
-      <div class="top-bar">
+      <div class="km-box">
         <div>
-          <h1 style="font-size: 1.35rem; text-transform: uppercase;">VW Polo 2020 • Painel Protegido</h1>
-          <p style="font-size: 0.85rem; color: var(--muted);">Acesso liberado por senha</p>
+          <label for="currentKmInput">Odômetro Atual</label>
+          <div class="km-input-wrap">
+            <input
+              type="number"
+              id="currentKmInput"
+              min="0"
+              step="1"
+              onkeydown="blockNegativeKey(event)"
+              oninput="sanitizeNonNegativeInput(this)"
+            />
+            <span class="km-unit">KM</span>
+          </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <div class="km-box">
-            <div>
-              <label for="kmInput" style="font-size: 0.7rem; color: var(--muted); display: block;">HODÔMETRO (KM)</label>
+        <button onclick="updateCurrentKm()">Atualizar</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="switchTab('painel', this)">Painel & Alertas</button>
+      <button class="tab-btn" onclick="switchTab('novo', this)">+ Registrar Manutenção</button>
+      <button class="tab-btn" onclick="switchTab('placa', this)">Consulta por Placa</button>
+      <button class="tab-btn" onclick="switchTab('historico', this)">Histórico</button>
+      <button class="tab-btn" onclick="switchTab('specs', this)">Cola Técnica</button>
+      <button class="tab-btn" onclick="switchTab('backup', this)">Ajustes & Backup</button>
+    </nav>
+
+    <!-- ABA 1: PAINEL E ALERTAS -->
+    <section id="tab-painel" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Total Investido (Geral)</span>
+          <strong id="statTotalGasto">R$ 0,00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Gasto nos Últimos 12 Meses</span>
+          <strong id="statGastoAno">R$ 0,00</strong>
+        </div>
+        <div class="stat-card">
+          <span>Serviços Registrados</span>
+          <strong id="statTotalServicos">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Itens em Atenção / Vencidos</span>
+          <strong id="statAlertas">0</strong>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2>Semáforo de Manutenção Preventiva</h2>
+        <span style="font-size: 0.78rem; color: var(--muted);">Baseado no odômetro atual e na última troca registrada</span>
+      </div>
+
+      <div class="alerts-grid" id="alertsContainer"></div>
+    </section>
+
+    <!-- ABA 2: REGISTRAR MANUTENÇÃO -->
+    <section id="tab-novo" class="tab-content">
+      <div class="card-box">
+        <h2 class="section-title">Novo Registro de Manutenção</h2>
+        <form id="maintenanceForm" onsubmit="addMaintenance(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fPlanItem">Vincular ao Plano Preventivo (Opcional)</label>
+              <select id="fPlanItem" onchange="autoFillFromPlan()">
+                <option value="">-- Serviço Avulso / Corretivo --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fData">Data do Serviço *</label>
+              <input type="date" id="fData" required />
+            </div>
+
+            <div class="form-group">
+              <label for="fKm">Quilometragem no Serviço (km) *</label>
               <input
                 type="number"
-                id="kmInput"
+                id="fKm"
                 min="0"
                 step="1"
-                onkeydown="blockNegKey(event)"
-                oninput="cleanNeg(this)"
+                required
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this)"
               />
             </div>
-            <button type="button" onclick="saveKm()">Salvar KM</button>
+
+            <div class="form-group">
+              <label for="fCategoria">Categoria *</label>
+              <select id="fCategoria" required>
+                <option value="Preventiva">Preventiva</option>
+                <option value="Corretiva">Corretiva</option>
+                <option value="Pneus e Suspensão">Pneus e Suspensão</option>
+                <option value="Freios">Freios</option>
+                <option value="Elétrica / Bateria">Elétrica / Bateria</option>
+                <option value="Documentação / Seguro">Documentação / Seguro</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fItem">Título / Serviço Executado *</label>
+              <input type="text" id="fItem" placeholder="Ex: Troca de óleo e filtro" required />
+            </div>
+
+            <div class="form-group">
+              <label for="fValor">Valor Total (R$) *</label>
+              <input
+                type="number"
+                id="fValor"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+                required
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this, true)"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="fLocal">Oficina / Loja / Responsável</label>
+              <input type="text" id="fLocal" placeholder="Ex: Oficina / Feito em casa" />
+            </div>
+
+            <div class="form-group">
+              <label for="fProxKm">Próxima Troca por KM (Opcional)</label>
+              <input
+                type="number"
+                id="fProxKm"
+                min="0"
+                step="1"
+                placeholder="Ex: 75000"
+                onkeydown="blockNegativeKey(event)"
+                oninput="sanitizeNonNegativeInput(this)"
+              />
+            </div>
+
+            <div class="form-group full">
+              <label for="fDetalhes">Peças, Marcas e Observações Técnicas</label>
+              <textarea id="fDetalhes" rows="2" placeholder="Ex: 3,4L Óleo 5W40 VW 502 00 + Filtro Mann W712/95"></textarea>
+            </div>
           </div>
-          <button type="button" class="secondary" onclick="logout()">Sair</button>
+
+          <button type="submit">Salvar Registro</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA 3: CONSULTA POR PLACA -->
+    <section id="tab-placa" class="tab-content">
+      <div class="card-box">
+        <h2 class="section-title">Consulta Situação Básica pela Placa</h2>
+
+        <div class="info-banner">
+          <strong>Como funciona:</strong> Bases oficiais do Denatran/Senatran exigem autenticação por token (ex.: APIBrasil ou API Placas) para consultas automáticas. Você pode colar seu <em>Bearer Token</em> da APIBrasil abaixo para consultar em tempo real (plano gratuito oferece até 100 consultas/dia) ou usar o <strong>Modo Simulação</strong> para testar o painel.
+        </div>
+
+        <div class="plate-box">
+          <div class="mercosul-plate">
+            <div class="mercosul-header">
+              <span>BRASIL</span>
+              <span>MERCOSUL</span>
+            </div>
+            <input
+              type="text"
+              id="plateInput"
+              maxlength="7"
+              placeholder="BRA2E20"
+              oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+            />
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 240px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <button onclick="consultarPlaca()">Consultar Situação</button>
+              <button class="secondary" onclick="salvarPlacaPrincipal()">Definir como Minha Placa</button>
+              <a href="https://portalservicos.senatran.serpro.gov.br/" target="_blank" rel="noopener" style="text-decoration:none;">
+                <button type="button" class="secondary">Portal Senatran / Gov.br ↗</button>
+              </a>
+            </div>
+            <span id="plateStatusMsg" style="font-size: 0.83rem; color: var(--muted);">
+              Aceita formato Mercosul (ABC1D23) ou Antigo (ABC1234).
+            </span>
+          </div>
+        </div>
+
+        <details style="margin-bottom: 16px; background: rgba(7,9,14,0.6); padding: 12px; border-radius: 10px; border: 1px solid var(--border);">
+          <summary style="cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #cbd5e1;">
+            Configurar Token de API Real (Opcional — APIBrasil / Placas)
+          </summary>
+          <div class="form-grid" style="margin-top: 12px; margin-bottom: 8px;">
+            <div class="form-group">
+              <label for="apiBearerToken">Bearer Token (APIBrasil)</label>
+              <input type="password" id="apiBearerToken" placeholder="Cole seu Bearer Token aqui" />
+            </div>
+            <div class="form-group">
+              <label for="apiDeviceToken">Device Token (APIBrasil)</label>
+              <input type="text" id="apiDeviceToken" placeholder="Cole seu Device Token aqui" />
+            </div>
+          </div>
+          <button type="button" class="secondary" onclick="saveApiTokens()">Salvar Tokens no Navegador</button>
+        </details>
+
+        <div id="plateResultContainer" style="display: none;">
+          <h3 style="font-size: 0.92rem; text-transform: uppercase; color: var(--vw-blue); margin-bottom: 8px;">
+            Ficha Cadastral & Situação
+          </h3>
+          <div class="plate-result-grid" id="plateResultGrid"></div>
         </div>
       </div>
     </section>
 
-    <section class="panel" style="border-left-color: var(--wpp);">
-      <h2 style="font-size: 1rem; text-transform: uppercase; margin-bottom: 12px;">Configuração do WhatsApp</h2>
-      <form onsubmit="saveWppConfig(event)">
-        <div class="grid-2">
-          <div class="field">
-            <label for="wppPhone">Número WhatsApp (DDI + DDD + Número, ex.: 5567999999999)</label>
-            <input type="text" id="wppPhone" placeholder="5567999999999" required oninput="this.value = this.value.replace(/\D/g, '')" />
+    <!-- ABA 4: HISTÓRICO COMPLETO -->
+    <section id="tab-historico" class="tab-content">
+      <div class="card-box">
+        <div class="section-title">
+          <h2>Histórico de Serviços</h2>
+        </div>
+
+        <div class="filters-bar">
+          <input type="text" id="searchInput" placeholder="Buscar peça, serviço ou oficina..." oninput="renderHistory()" style="flex: 1; min-width: 200px;" />
+          <select id="filterCat" onchange="renderHistory()">
+            <option value="TODAS">Todas as Categorias</option>
+            <option value="Preventiva">Preventiva</option>
+            <option value="Corretiva">Corretiva</option>
+            <option value="Pneus e Suspensão">Pneus e Suspensão</option>
+            <option value="Freios">Freios</option>
+            <option value="Elétrica / Bateria">Elétrica / Bateria</option>
+            <option value="Documentação / Seguro">Documentação / Seguro</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>KM</th>
+                <th>Categoria</th>
+                <th>Serviço & Detalhes</th>
+                <th>Local</th>
+                <th>Valor</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: COLA TÉCNICA POLO 1.0 MPI -->
+    <section id="tab-specs" class="tab-content">
+      <div class="card-box">
+        <h2 class="section-title">Referência Rápida — VW Polo 1.0 MPI 2020 (EA211 3 Cilindros)</h2>
+        <div class="specs-grid">
+          <div class="spec-item">
+            <h4>Óleo do Motor</h4>
+            <ul>
+              <li><strong>Norma VW:</strong> VW 502 00 (ou VW 508 88 conforme etiqueta)</li>
+              <li><strong>Viscosidade:</strong> 5W-40 Sintético (ex: Shell / Castrol / Maxi Performance)</li>
+              <li><strong>Capacidade:</strong> ~3,4 litros (com filtro)</li>
+              <li><strong>Intervalo:</strong> 10.000 km ou 12 meses</li>
+            </ul>
           </div>
-          <div class="field">
-            <label for="wppWebhook">URL Webhook / API de Envio (Opcional)</label>
-            <input type="url" id="wppWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+
+          <div class="spec-item">
+            <h4>Filtros (Referência)</h4>
+            <ul>
+              <li><strong>Óleo:</strong> Mann W712/95 ou Tecfil PSL55</li>
+              <li><strong>Ar do Motor:</strong> Mann C27009 ou Tecfil ARL6079</li>
+              <li><strong>Combustível:</strong> Mann WK58/3 ou Tecfil GI50/7</li>
+              <li><strong>Cabine:</strong> Mann CU26010 ou Tecfil ACP304</li>
+            </ul>
+          </div>
+
+          <div class="spec-item">
+            <h4>Ignição e Fluidos</h4>
+            <ul>
+              <li><strong>Velas (3 un.):</strong> NGK ZKER6A-10EG (troca ~40.000–60.000 km)</li>
+              <li><strong>Arrefecimento:</strong> VW TL 774-J (G13) ou G12evo (50/50)</li>
+              <li><strong>Fluido de Freio:</strong> DOT 4 LV — trocar a cada 2 anos</li>
+            </ul>
+          </div>
+
+          <div class="spec-item">
+            <h4>Correia Dentada e Pneus</h4>
+            <ul>
+              <li><strong>Correia Dentada:</strong> Seca (EA211) — inspecionar aos 60.000 km; troca preventiva entre 80.000 e 100.000 km</li>
+              <li><strong>Pneus Originais:</strong> 185/65 R15 • Torque roda: 120 Nm</li>
+              <li><strong>Palhetas:</strong> 26" (motorista) e 18" (passageiro)</li>
+            </ul>
           </div>
         </div>
-        <button type="submit" class="wpp-btn">Salvar Configuração WhatsApp</button>
-      </form>
+      </div>
     </section>
-  </main>
+
+    <!-- ABA 6: BACKUP E PERSONALIZAÇÃO -->
+    <section id="tab-backup" class="tab-content">
+      <div class="card-box">
+        <h2 class="section-title">Foto de Fundo Personalizada</h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">
+          Quer colocar uma foto do seu próprio Polo no fundo? Cole a URL direta da imagem abaixo (ou deixe em branco para usar a imagem padrão):
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px;">
+          <input type="url" id="customBgInput" placeholder="https://..." style="flex: 1; min-width: 240px;" />
+          <button onclick="saveCustomBg()">Aplicar Foto</button>
+          <button class="secondary" onclick="resetCustomBg()">Padrão</button>
+        </div>
+
+        <h2 class="section-title">Backup & Dados Locais</h2>
+        <div class="backup-actions">
+          <button onclick="exportData()">Exportar Backup (.JSON)</button>
+          <button class="secondary" onclick="document.getElementById('importFile').click()">Importar Backup (.JSON)</button>
+          <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+          <button class="danger" onclick="resetDemoData()">Restaurar Exemplo Inicial</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <script>
-    const REQUIRED_PASSWORD = 'CURSO001';
-    const STORAGE_KEY = 'polo_2020_wpp_2fa_v1';
-    const SESSION_KEY = 'polo_2020_pass_session_v1';
+    const STORAGE_KEY = 'polo_2020_mpi_sport_v2';
+    const DEFAULT_BG = "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80";
+
+    const PREVENTIVE_PLAN = [
+      { id: 'oleo', name: 'Óleo do Motor e Filtro', intervalKm: 10000, intervalMonths: 12, category: 'Preventiva' },
+      { id: 'filtro_ar', name: 'Filtro de Ar do Motor', intervalKm: 15000, intervalMonths: 12, category: 'Preventiva' },
+      { id: 'filtro_comb', name: 'Filtro de Combustível', intervalKm: 10000, intervalMonths: 12, category: 'Preventiva' },
+      { id: 'filtro_cabine', name: 'Filtro de Cabine (Ar-Cond.)', intervalKm: 15000, intervalMonths: 12, category: 'Preventiva' },
+      { id: 'alinhamento', name: 'Alinhamento, Balanceamento e Rodízio', intervalKm: 10000, intervalMonths: 6, category: 'Pneus e Suspensão' },
+      { id: 'fluido_freio', name: 'Fluido de Freio (DOT 4 LV)', intervalKm: 30000, intervalMonths: 24, category: 'Freios' },
+      { id: 'velas', name: 'Velas de Ignição (3 un.)', intervalKm: 40000, intervalMonths: 36, category: 'Preventiva' },
+      { id: 'correia', name: 'Kit Correia Dentada + Tensor', intervalKm: 80000, intervalMonths: 48, category: 'Preventiva' },
+      { id: 'arrefecimento', name: 'Limpeza Sistema Arrefecimento (G13)', intervalKm: 60000, intervalMonths: 36, category: 'Preventiva' }
+    ];
 
     const DEFAULT_STATE = {
-      km: 64200,
-      wppPhone: '',
-      wppWebhook: ''
+      currentKm: 64200,
+      plate: 'BRA2E20',
+      customBg: '',
+      bearerToken: '',
+      deviceToken: '',
+      records: [
+        {
+          id: 1730000001,
+          planId: 'oleo',
+          data: '2026-08-15',
+          km: 60000,
+          categoria: 'Preventiva',
+          item: 'Óleo do Motor e Filtro',
+          detalhes: '3,4L Óleo 5W40 Sintético VW 502 00 + Filtro Mann W712/95',
+          local: 'Oficina de Confiança',
+          valor: 295.00,
+          proximaKm: 70000
+        },
+        {
+          id: 1730000002,
+          planId: 'filtro_comb',
+          data: '2026-08-15',
+          km: 60000,
+          categoria: 'Preventiva',
+          item: 'Filtro de Combustível',
+          detalhes: 'Filtro Mann WK58/3',
+          local: 'Oficina de Confiança',
+          valor: 45.00,
+          proximaKm: 70000
+        },
+        {
+          id: 1730000003,
+          planId: 'alinhamento',
+          data: '2026-10-05',
+          km: 62500,
+          categoria: 'Pneus e Suspensão',
+          item: 'Alinhamento, Balanceamento e Rodízio',
+          detalhes: 'Geometria dianteira + balanceamento das 4 rodas',
+          local: 'Auto Center',
+          valor: 140.00,
+          proximaKm: 72500
+        }
+      ]
     };
 
-    let state = null;
+    let appState = loadState();
 
-    function init() {
+    function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        state = raw
-          ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) }
-          : structuredClone(DEFAULT_STATE);
-      } catch {
-        state = structuredClone(DEFAULT_STATE);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
       }
-
-      syncInputs();
-      checkAuth();
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      syncInputs();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderAll();
     }
 
-    function syncInputs() {
-      document.getElementById('kmInput').value = Math.max(0, Number(state.km) || 0);
-      document.getElementById('wppPhone').value = state.wppPhone || '';
-      document.getElementById('wppWebhook').value = state.wppWebhook || '';
-    }
-
-    function checkAuth() {
-      const ok = sessionStorage.getItem(SESSION_KEY) === 'authenticated';
-      const overlay = document.getElementById('loginOverlay');
-      overlay.classList.toggle('hidden', ok);
-      if (!ok) {
-        setTimeout(() => document.getElementById('loginPass').focus(), 50);
+    /* Bloqueio estrito de valores negativos */
+    function blockNegativeKey(e) {
+      if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+        e.preventDefault();
       }
     }
 
-    function showError(text) {
-      const el = document.getElementById('loginMsg');
-      el.className = 'msg-box msg-error';
-      el.textContent = text;
+    function sanitizeNonNegativeInput(inputEl, allowDecimal = false) {
+      let val = inputEl.value;
+      if (val === '') return;
+      val = val.replace(/-/g, '');
+      const num = allowDecimal ? parseFloat(val) : parseInt(val, 10);
+      if (isNaN(num) || num < 0) {
+        inputEl.value = 0;
+      } else if (!allowDecimal) {
+        inputEl.value = num;
+      }
     }
 
-    function clearError() {
-      const el = document.getElementById('loginMsg');
-      el.className = 'msg-box';
-      el.textContent = '';
+    function formatBRL(val) {
+      return Math.max(0, Number(val || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function submitPassword(e) {
+    function formatKm(val) {
+      return Math.max(0, Number(val || 0)).toLocaleString('pt-BR') + ' km';
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return '-';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function updateCurrentKm() {
+      const input = document.getElementById('currentKmInput');
+      const val = parseInt(input.value, 10);
+      if (isNaN(val) || val < 0) {
+        alert('O odômetro não aceita valores negativos ou vazios.');
+        input.value = appState.currentKm;
+        return;
+      }
+      if (val < appState.currentKm) {
+        const confirmLower = confirm(`A quilometragem informada (${formatKm(val)}) é menor que a atual (${formatKm(appState.currentKm)}). Deseja corrigir mesmo assim?`);
+        if (!confirmLower) {
+          input.value = appState.currentKm;
+          return;
+        }
+      }
+      appState.currentKm = val;
+      saveState();
+    }
+
+    function populatePlanSelect() {
+      const sel = document.getElementById('fPlanItem');
+      sel.innerHTML = '<option value="">-- Serviço Avulso / Corretivo --</option>';
+      PREVENTIVE_PLAN.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (a cada ${p.intervalKm.toLocaleString('pt-BR')} km)`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function autoFillFromPlan() {
+      const planId = document.getElementById('fPlanItem').value;
+      const plan = PREVENTIVE_PLAN.find(p => p.id === planId);
+      const kmInput = Math.max(0, parseInt(document.getElementById('fKm').value, 10) || appState.currentKm);
+      if (plan) {
+        document.getElementById('fItem').value = plan.name;
+        document.getElementById('fCategoria').value = plan.category;
+        document.getElementById('fProxKm').value = kmInput + plan.intervalKm;
+      }
+    }
+
+    function addMaintenance(e) {
       e.preventDefault();
-      clearError();
+      const planId = document.getElementById('fPlanItem').value || null;
+      const data = document.getElementById('fData').value;
+      const km = Math.max(0, parseInt(document.getElementById('fKm').value, 10));
+      const categoria = document.getElementById('fCategoria').value;
+      const item = document.getElementById('fItem').value.trim();
+      const valor = Math.max(0, parseFloat(document.getElementById('fValor').value) || 0);
+      const local = document.getElementById('fLocal').value.trim();
+      const proxKmRaw = document.getElementById('fProxKm').value;
+      const proximaKm = proxKmRaw ? Math.max(0, parseInt(proxKmRaw, 10)) : null;
+      const detalhes = document.getElementById('fDetalhes').value.trim();
 
-      const pass = document.getElementById('loginPass').value.trim();
-
-      if (pass !== REQUIRED_PASSWORD) {
-        showError('Senha incorreta. Tente novamente.');
+      if (isNaN(km) || km < 0) {
+        alert('Informe uma quilometragem válida (maior ou igual a zero).');
         return;
       }
 
-      document.getElementById('loginPass').value = '';
-      sessionStorage.setItem(SESSION_KEY, 'authenticated');
-      checkAuth();
-    }
+      appState.records.push({
+        id: Date.now(),
+        planId,
+        data,
+        km,
+        categoria,
+        item,
+        valor,
+        local,
+        proximaKm,
+        detalhes
+      });
 
-    function logout() {
-      sessionStorage.removeItem(SESSION_KEY);
-      document.getElementById('loginPass').value = '';
-      clearError();
-      checkAuth();
-    }
+      if (km > appState.currentKm) {
+        appState.currentKm = km;
+      }
 
-    function saveWppConfig(e) {
-      e.preventDefault();
-      state.wppPhone = document.getElementById('wppPhone').value.replace(/\D/g, '');
-      state.wppWebhook = document.getElementById('wppWebhook').value.trim();
+      document.getElementById('maintenanceForm').reset();
+      setDefaultFormValues();
       saveState();
-      alert('Configuração de WhatsApp salva!');
+
+      const firstTab = document.querySelector('.tab-btn');
+      switchTab('painel', firstTab);
     }
 
-    function blockNegKey(e) {
-      if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault();
-    }
-
-    function cleanNeg(el) {
-      const n = parseInt(el.value.replace(/-/g, ''), 10);
-      if (el.value !== '' && (isNaN(n) || n < 0)) el.value = 0;
-    }
-
-    function saveKm() {
-      const n = parseInt(document.getElementById('kmInput').value, 10);
-      if (isNaN(n) || n < 0) return alert('Informe um hodômetro maior ou igual a zero.');
-      state.km = n;
+    function deleteRecord(id) {
+      if (!confirm('Excluir este registro do histórico?')) return;
+      appState.records = appState.records.filter(r => r.id !== id);
       saveState();
-      alert('Hodômetro atualizado!');
     }
 
-    init();
+    /* Consulta de Placa */
+    function isValidBrazilianPlate(plate) {
+      const mercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/;
+      const antiga = /^[A-Z]{3}[0-9]{4}$/;
+      return mercosul.test(plate) || antiga.test(plate);
+    }
+
+    function salvarPlacaPrincipal() {
+      const plate = document.getElementById('plateInput').value.trim().toUpperCase();
+      if (!isValidBrazilianPlate(plate)) {
+        alert('Digite uma placa válida no padrão ABC1D23 ou ABC1234.');
+        return;
+      }
+      appState.plate = plate;
+      saveState();
+      alert(`Placa ${plate} salva como veículo principal!`);
+    }
+
+    function saveApiTokens() {
+      appState.bearerToken = document.getElementById('apiBearerToken').value.trim();
+      appState.deviceToken = document.getElementById('apiDeviceToken').value.trim();
+      saveState();
+      alert('Tokens salvos localmente no navegador.');
+    }
+
+    async function consultarPlaca() {
+      const plate = document.getElementById('plateInput').value.trim().toUpperCase();
+      const statusMsg = document.getElementById('plateStatusMsg');
+
+      if (!isValidBrazilianPlate(plate)) {
+        statusMsg.style.color = 'var(--danger)';
+        statusMsg.textContent = 'Formato inválido. Use 7 caracteres (Ex: BRA2E20 ou ABC1234).';
+        return;
+      }
+
+      statusMsg.style.color = 'var(--vw-blue)';
+      statusMsg.textContent = `Consultando placa ${plate}...`;
+
+      // Se o usuário configurou tokens da APIBrasil, tenta a requisição real
+      if (appState.bearerToken && appState.deviceToken) {
+        try {
+          const resp = await fetch('https://gateway.apibrasil.io/api/v2/vehicles/dados', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${appState.bearerToken}`,
+              'DeviceToken': appState.deviceToken
+            },
+            body: JSON.stringify({ placa: plate })
+          });
+
+          const json = await resp.json();
+          if (resp.ok && json.response) {
+            const d = json.response;
+            renderPlateResult({
+              placa: plate,
+              marcaModelo: `${d.MARCA || 'VW'} / ${d.MODELO || 'POLO 1.0 MPI'}`,
+              ano: `${d.ano || '2020'} / ${d.anoModelo || '2020'}`,
+              cor: d.cor || 'Não informado',
+              combustivel: d.combustivel || 'Álcool / Gasolina',
+              municipio: `${d.municipio || '-'} / ${d.uf || '-'}`,
+              situacao: d.situacao || 'Sem restrição informada',
+              chassiFinal: d.chassi ? `***${d.chassi.slice(-5)}` : 'Protegido (LGPD)',
+              fonte: 'Consulta Online via APIBrasil'
+            });
+            statusMsg.style.color = 'var(--ok)';
+            statusMsg.textContent = 'Consulta concluída com sucesso!';
+            return;
+          }
+        } catch (err) {
+          console.warn('Falha na API externa, exibindo fallback:', err);
+        }
+      }
+
+      // Fallback / Modo Demonstração estruturado
+      setTimeout(() => {
+        const isUserPlate = plate === appState.plate;
+        renderPlateResult({
+          placa: plate,
+          marcaModelo: isUserPlate ? 'VW / POLO 1.0 MPI (EA211)' : 'VEÍCULO CADASTRADO (MODO DEMO)',
+          ano: '2020 / 2020',
+          cor: 'Consultar via Token API',
+          combustivel: 'Flex (Álcool / Gasolina)',
+          municipio: 'Brasil (Padrão Mercosul)',
+          situacao: 'Configure seu Token APIBrasil acima ou valide no Portal Senatran',
+          chassiFinal: 'Oculto por LGPD',
+          fonte: 'Pré-visualização Local (sem token configurado)'
+        });
+        statusMsg.style.color = 'var(--warn)';
+        statusMsg.textContent = 'Exibindo ficha estruturada. Para dados reais de terceiros, insira um Bearer Token gratuito da APIBrasil ou clique em Portal Senatran.';
+      }, 350);
+    }
+
+    function renderPlateResult(info) {
+      const container = document.getElementById('plateResultContainer');
+      const grid = document.getElementById('plateResultGrid');
+      container.style.display = 'block';
+
+      grid.innerHTML = `
+        <div class="plate-field"><span>Placa</span><strong>${info.placa}</strong></div>
+        <div class="plate-field"><span>Marca / Modelo</span><strong>${info.marcaModelo}</strong></div>
+        <div class="plate-field"><span>Ano Fab. / Mod.</span><strong>${info.ano}</strong></div>
+        <div class="plate-field"><span>Combustível</span><strong>${info.combustivel}</strong></div>
+        <div class="plate-field"><span>Município / UF</span><strong>${info.municipio}</strong></div>
+        <div class="plate-field"><span>Situação / Status</span><strong style="color: var(--ok);">${info.situacao}</strong></div>
+        <div class="plate-field"><span>Final Chassi</span><strong>${info.chassiFinal}</strong></div>
+        <div class="plate-field"><span>Origem dos Dados</span><strong>${info.fonte}</strong></div>
+      `;
+    }
+
+    /* Renderização Geral */
+    function renderStats() {
+      const total = appState.records.reduce((acc, r) => acc + Math.max(0, Number(r.valor) || 0), 0);
+      const oneYearAgo = new Date();
+      oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+      const lastYear = appState.records
+        .filter(r => new Date(r.data + 'T00:00:00') >= oneYearAgo)
+        .reduce((acc, r) => acc + Math.max(0, Number(r.valor) || 0), 0);
+
+      document.getElementById('statTotalGasto').textContent = formatBRL(total);
+      document.getElementById('statGastoAno').textContent = formatBRL(lastYear);
+      document.getElementById('statTotalServicos').textContent = appState.records.length;
+    }
+
+    function renderAlerts() {
+      const container = document.getElementById('alertsContainer');
+      container.innerHTML = '';
+      let attentionCount = 0;
+
+      PREVENTIVE_PLAN.forEach(plan => {
+        const matching = appState.records
+          .filter(r => r.planId === plan.id)
+          .sort((a, b) => b.km - a.km || b.data.localeCompare(a.data));
+
+        const last = matching[0];
+        const card = document.createElement('div');
+        card.className = 'alert-card';
+
+        if (!last) {
+          attentionCount++;
+          card.innerHTML = `
+            <div class="alert-header">
+              <h3>${plan.name}</h3>
+              <span class="status-pill status-warn">Sem registro</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width: 100%; background: var(--warn);"></div></div>
+            <div class="alert-meta">
+              <span>Intervalo: ${formatKm(plan.intervalKm)} / ${plan.intervalMonths}m</span>
+              <span>Cadastre a última troca</span>
+            </div>
+          `;
+          container.appendChild(card);
+          return;
+        }
+
+        const targetKm = last.proximaKm || (last.km + plan.intervalKm);
+        const kmUsed = Math.max(0, appState.currentKm - last.km);
+        const kmSpan = Math.max(1, targetKm - last.km);
+        const kmRemaining = targetKm - appState.currentKm;
+        const pct = Math.min(100, Math.round((kmUsed / kmSpan) * 100));
+
+        let statusClass = 'status-ok';
+        let statusText = `Faltam ${kmRemaining.toLocaleString('pt-BR')} km`;
+        let barColor = 'var(--ok)';
+
+        if (kmRemaining <= 0) {
+          statusClass = 'status-danger';
+          statusText = `Vencido (${Math.abs(kmRemaining).toLocaleString('pt-BR')} km)`;
+          barColor = 'var(--danger)';
+          attentionCount++;
+        } else if (kmRemaining <= 1500 || pct >= 85) {
+          statusClass = 'status-warn';
+          statusText = `Faltam ${kmRemaining.toLocaleString('pt-BR')} km`;
+          barColor = 'var(--warn)';
+          attentionCount++;
+        }
+
+        card.innerHTML = `
+          <div class="alert-header">
+            <h3>${plan.name}</h3>
+            <span class="status-pill ${statusClass}">${statusText}</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${pct}%; background: ${barColor};"></div>
+          </div>
+          <div class="alert-meta">
+            <span>Última: ${formatKm(last.km)} (${formatDateBR(last.data)})</span>
+            <span>Próx: ${formatKm(targetKm)}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      document.getElementById('statAlertas').textContent = attentionCount;
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('historyBody');
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const cat = document.getElementById('filterCat').value;
+
+      const filtered = [...appState.records]
+        .sort((a, b) => b.data.localeCompare(a.data) || b.km - a.km)
+        .filter(r => {
+          const matchCat = cat === 'TODAS' || r.categoria === cat;
+          const matchText =
+            r.item.toLowerCase().includes(query) ||
+            (r.detalhes || '').toLowerCase().includes(query) ||
+            (r.local || '').toLowerCase().includes(query);
+          return matchCat && matchText;
+        });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color: var(--muted); padding: 24px;">Nenhum registro encontrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${formatDateBR(r.data)}</td>
+          <td><strong>${formatKm(r.km)}</strong></td>
+          <td><span class="badge badge-blue">${r.categoria}</span></td>
+          <td>
+            <strong>${r.item}</strong>
+            ${r.detalhes ? `<div style="font-size:0.8rem; color: var(--muted); margin-top:2px;">${r.detalhes}</div>` : ''}
+          </td>
+          <td>${r.local || '-'}</td>
+          <td><strong>${formatBRL(r.valor)}</strong></td>
+          <td><button class="danger" onclick="deleteRecord(${r.id})">Excluir</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function applyBackground() {
+      const url = appState.customBg || DEFAULT_BG;
+      document.documentElement.style.setProperty('--car-bg', `url('${url}')`);
+      document.getElementById('customBgInput').value = appState.customBg || '';
+    }
+
+    function saveCustomBg() {
+      appState.customBg = document.getElementById('customBgInput').value.trim();
+      saveState();
+    }
+
+    function resetCustomBg() {
+      appState.customBg = '';
+      saveState();
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `polo-2020-telemetry-${today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (typeof parsed.currentKm === 'number' && parsed.currentKm >= 0 && Array.isArray(parsed.records)) {
+            appState = { ...structuredClone(DEFAULT_STATE), ...parsed };
+            saveState();
+            alert('Backup importado com sucesso!');
+          } else {
+            alert('Arquivo JSON inválido ou com quilometragem negativa.');
+          }
+        } catch (err) {
+          alert('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetDemoData() {
+      if (!confirm('Restaurar dados iniciais de exemplo?')) return;
+      appState = structuredClone(DEFAULT_STATE);
+      saveState();
+    }
+
+    function setDefaultFormValues() {
+      document.getElementById('fData').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('fKm').value = appState.currentKm;
+    }
+
+    function renderAll() {
+      appState.currentKm = Math.max(0, Number(appState.currentKm) || 0);
+      document.getElementById('currentKmInput').value = appState.currentKm;
+      document.getElementById('headerPlateBadge').textContent = appState.plate || 'POLO-2020';
+      document.getElementById('plateInput').value = appState.plate || '';
+      document.getElementById('apiBearerToken').value = appState.bearerToken || '';
+      document.getElementById('apiDeviceToken').value = appState.deviceToken || '';
+      applyBackground();
+      renderStats();
+      renderAlerts();
+      renderHistory();
+    }
+
+    populatePlanSelect();
+    setDefaultFormValues();
+    renderAll();
   </script>
 </body>
 </html>
