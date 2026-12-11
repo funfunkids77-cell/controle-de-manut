@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VW Polo 2020 — Acesso por Código</title>
+  <title>VW Polo 2020 — Acesso Restrito</title>
   <style>
     :root {
       --bg-base: #07090e;
@@ -14,6 +14,8 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --sport-red: #e11d48;
+      --vw-blue: #0ea5e9;
+      --wpp: #22c55e;
       --danger: #ef4444;
       --radius: 14px;
       --car-bg: url('https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1920&q=80');
@@ -39,6 +41,7 @@
       inset: 0;
       background-image:
         radial-gradient(circle at 80% 15%, rgba(225, 29, 72, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(34, 197, 94, 0.14), transparent 50%),
         linear-gradient(180deg, rgba(7, 9, 14, 0.75) 0%, rgba(7, 9, 14, 0.94) 70%, #07090e 100%),
         var(--car-bg);
       background-size: cover;
@@ -47,7 +50,7 @@
       z-index: -1;
     }
 
-    .gate-overlay {
+    .login-overlay {
       position: fixed;
       inset: 0;
       z-index: 999;
@@ -55,17 +58,17 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      background: rgba(7, 9, 14, 0.84);
+      background: rgba(7, 9, 14, 0.82);
       backdrop-filter: blur(14px);
     }
 
-    .gate-overlay.hidden {
+    .login-overlay.hidden {
       display: none;
     }
 
-    .gate-card {
+    .login-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 410px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-top: 4px solid var(--sport-red);
@@ -74,7 +77,7 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
 
-    .gate-card h2 {
+    .login-card h2 {
       font-size: 1.25rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -82,6 +85,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge {
@@ -95,7 +99,7 @@
       text-transform: uppercase;
     }
 
-    .gate-subtitle {
+    .login-subtitle {
       font-size: 0.84rem;
       color: var(--muted);
       margin-top: 5px;
@@ -130,15 +134,6 @@
       border-color: var(--sport-red);
     }
 
-    .code-input {
-      text-align: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      font-family: 'Consolas', 'Courier New', monospace;
-    }
-
     button {
       background: linear-gradient(135deg, var(--sport-red), #be123c);
       color: white;
@@ -165,10 +160,12 @@
       color: var(--text);
     }
 
-    .error-msg {
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+    button.wpp-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+    }
+
+    .msg-box {
       font-size: 0.82rem;
       padding: 9px 12px;
       border-radius: 8px;
@@ -176,8 +173,11 @@
       display: none;
     }
 
-    .error-msg.visible {
+    .msg-error {
       display: block;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
     }
 
     .container {
@@ -202,6 +202,14 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
     }
 
     .km-box {
@@ -225,38 +233,36 @@
 <body>
   <div class="bg-layer"></div>
 
-  <!-- TELA DE ACESSO POR CÓDIGO -->
-  <div id="gateOverlay" class="gate-overlay" role="dialog" aria-modal="true">
-    <form id="codeForm" class="gate-card" onsubmit="checkCode(event)">
-      <h2>Acesso ao Site <span class="badge">Polo 2020</span></h2>
-      <p class="gate-subtitle">Digite o código de acesso para liberar a página.</p>
+  <!-- MODAL DE ACESSO POR SENHA -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true">
+    <form id="loginForm" class="login-card" onsubmit="submitPassword(event)">
+      <h2>Acesso Restrito <span class="badge">Polo 2020</span></h2>
+      <p class="login-subtitle">Digite a senha de acesso para entrar no painel.</p>
 
-      <div id="codeError" class="error-msg">Código incorreto. Tente novamente.</div>
+      <div id="loginMsg" class="msg-box"></div>
 
       <div class="field">
-        <label for="accessCodeInput">Código de Acesso</label>
+        <label for="loginPass">Senha de Acesso</label>
         <input
-          type="text"
-          id="accessCodeInput"
-          class="code-input"
-          autocomplete="off"
+          type="password"
+          id="loginPass"
           required
-          placeholder="CURSO001"
-          oninput="this.value = this.value.toUpperCase()"
+          autocomplete="current-password"
+          placeholder="••••••••"
         />
       </div>
 
-      <button type="submit" style="width: 100%;">Entrar</button>
+      <button type="submit" style="width: 100%;">Acessar Site</button>
     </form>
   </div>
 
-  <!-- CONTEÚDO DO SITE -->
+  <!-- CONTEÚDO PRINCIPAL -->
   <main class="container">
     <section class="panel">
       <div class="top-bar">
         <div>
-          <h1 style="font-size: 1.35rem; text-transform: uppercase;">VW Polo 2020 • Painel Liberado</h1>
-          <p style="font-size: 0.85rem; color: var(--muted);">Acesso validado via código</p>
+          <h1 style="font-size: 1.35rem; text-transform: uppercase;">VW Polo 2020 • Painel Protegido</h1>
+          <p style="font-size: 0.85rem; color: var(--muted);">Acesso liberado por senha</p>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
           <div class="km-box">
@@ -273,56 +279,117 @@
             </div>
             <button type="button" onclick="saveKm()">Salvar KM</button>
           </div>
-          <button type="button" class="secondary" onclick="lockSite()">Bloquear</button>
+          <button type="button" class="secondary" onclick="logout()">Sair</button>
         </div>
       </div>
+    </section>
+
+    <section class="panel" style="border-left-color: var(--wpp);">
+      <h2 style="font-size: 1rem; text-transform: uppercase; margin-bottom: 12px;">Configuração do WhatsApp</h2>
+      <form onsubmit="saveWppConfig(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label for="wppPhone">Número WhatsApp (DDI + DDD + Número, ex.: 5567999999999)</label>
+            <input type="text" id="wppPhone" placeholder="5567999999999" required oninput="this.value = this.value.replace(/\D/g, '')" />
+          </div>
+          <div class="field">
+            <label for="wppWebhook">URL Webhook / API de Envio (Opcional)</label>
+            <input type="url" id="wppWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+        </div>
+        <button type="submit" class="wpp-btn">Salvar Configuração WhatsApp</button>
+      </form>
     </section>
   </main>
 
   <script>
-    const ACCESS_CODE = 'CURSO001';
-    const STORAGE_KEY = 'polo_2020_code_gate_v1';
-    const SESSION_KEY = 'polo_2020_code_unlocked_v1';
+    const REQUIRED_PASSWORD = 'CURSO001';
+    const STORAGE_KEY = 'polo_2020_wpp_2fa_v1';
+    const SESSION_KEY = 'polo_2020_pass_session_v1';
 
-    let state = { km: 64200 };
+    const DEFAULT_STATE = {
+      km: 64200,
+      wppPhone: '',
+      wppWebhook: ''
+    };
+
+    let state = null;
 
     function init() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = { ...state, ...JSON.parse(raw) };
-      } catch {}
+        state = raw
+          ? { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) }
+          : structuredClone(DEFAULT_STATE);
+      } catch {
+        state = structuredClone(DEFAULT_STATE);
+      }
 
+      syncInputs();
+      checkAuth();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncInputs();
+    }
+
+    function syncInputs() {
       document.getElementById('kmInput').value = Math.max(0, Number(state.km) || 0);
-      updateLockState();
+      document.getElementById('wppPhone').value = state.wppPhone || '';
+      document.getElementById('wppWebhook').value = state.wppWebhook || '';
     }
 
-    function updateLockState() {
-      const unlocked = sessionStorage.getItem(SESSION_KEY) === 'true';
-      const overlay = document.getElementById('gateOverlay');
-      overlay.classList.toggle('hidden', unlocked);
-      if (!unlocked) {
-        setTimeout(() => document.getElementById('accessCodeInput').focus(), 50);
+    function checkAuth() {
+      const ok = sessionStorage.getItem(SESSION_KEY) === 'authenticated';
+      const overlay = document.getElementById('loginOverlay');
+      overlay.classList.toggle('hidden', ok);
+      if (!ok) {
+        setTimeout(() => document.getElementById('loginPass').focus(), 50);
       }
     }
 
-    function checkCode(e) {
+    function showError(text) {
+      const el = document.getElementById('loginMsg');
+      el.className = 'msg-box msg-error';
+      el.textContent = text;
+    }
+
+    function clearError() {
+      const el = document.getElementById('loginMsg');
+      el.className = 'msg-box';
+      el.textContent = '';
+    }
+
+    function submitPassword(e) {
       e.preventDefault();
-      const typed = document.getElementById('accessCodeInput').value.trim().toUpperCase();
-      const errEl = document.getElementById('codeError');
+      clearError();
 
-      if (typed === ACCESS_CODE) {
-        errEl.classList.remove('visible');
-        sessionStorage.setItem(SESSION_KEY, 'true');
-        document.getElementById('accessCodeInput').value = '';
-        updateLockState();
-      } else {
-        errEl.classList.add('visible');
+      const pass = document.getElementById('loginPass').value.trim();
+
+      if (pass !== REQUIRED_PASSWORD) {
+        showError('Senha incorreta. Tente novamente.');
+        return;
       }
+
+      document.getElementById('loginPass').value = '';
+      sessionStorage.setItem(SESSION_KEY, 'authenticated');
+      checkAuth();
     }
 
-    function lockSite() {
+    function logout() {
       sessionStorage.removeItem(SESSION_KEY);
-      updateLockState();
+      document.getElementById('loginPass').value = '';
+      clearError();
+      checkAuth();
+    }
+
+    function saveWppConfig(e) {
+      e.preventDefault();
+      state.wppPhone = document.getElementById('wppPhone').value.replace(/\D/g, '');
+      state.wppWebhook = document.getElementById('wppWebhook').value.trim();
+      saveState();
+      alert('Configuração de WhatsApp salva!');
     }
 
     function blockNegKey(e) {
@@ -338,7 +405,7 @@
       const n = parseInt(document.getElementById('kmInput').value, 10);
       if (isNaN(n) || n < 0) return alert('Informe um hodômetro maior ou igual a zero.');
       state.km = n;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      saveState();
       alert('Hodômetro atualizado!');
     }
 
